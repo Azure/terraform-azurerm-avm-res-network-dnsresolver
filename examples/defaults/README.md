@@ -14,9 +14,14 @@ locals {
 
 data "azapi_client_config" "current" {}
 
+module "naming" {
+  source  = "Azure/avm-utl-naming/azure"
+  version = "0.3.0"
+}
+
 resource "azapi_resource" "rg" {
   location  = local.location
-  name      = "rg-test-resolver-simple"
+  name      = module.naming.resource_group.name_unique
   parent_id = "/subscriptions/${data.azapi_client_config.current.subscription_id}"
   type      = "Microsoft.Resources/resourceGroups@2025-04-01"
   body = {
@@ -75,6 +80,8 @@ The following requirements are needed by this module:
 
 - <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) (~> 2.12)
 
+- <a name="requirement_random"></a> [random](#requirement\_random) (~> 3.5)
+
 ## Resources
 
 The following resources are used by this module:
@@ -109,6 +116,12 @@ No outputs.
 ## Modules
 
 The following Modules are called:
+
+### <a name="module_naming"></a> [naming](#module\_naming)
+
+Source: Azure/avm-utl-naming/azure
+
+Version: 0.3.0
 
 ### <a name="module_private_resolver"></a> [private\_resolver](#module\_private\_resolver)
 
