@@ -177,9 +177,13 @@ variable "outbound_endpoints" {
       rules = optional(map(object({
         name                     = optional(string)
         domain_name              = string
-        destination_ip_addresses = map(string)
-        enabled                  = optional(bool, true)
-        metadata                 = optional(map(string), null)
+        destination_ip_addresses = optional(map(string), {})
+        target_dns_servers = optional(list(object({
+          ip_address = string
+          port       = optional(number, 53)
+        })), [])
+        enabled  = optional(bool, true)
+        metadata = optional(map(string), null)
       })), {})
     })))
   }))
@@ -206,7 +210,10 @@ A map of outbound endpoints to create for this DNS resolver.
   - `rules` - (Optional) A map of forwarding rules to create for the forwarding ruleset. Defaults to an empty map.
     - `name` - (Optional) The name of the forwarding rule.
     - `domain_name` - (Required) The domain name to forward.
-    - `destination_ip_addresses` - (Required) A map where the key is the IP address and the value is the port.
+    - `destination_ip_addresses` - (Optional) A map where the key is the IP address and the value is the port. Terraform sorts map keys, so the servers are sent in key order. Use `target_dns_servers` to control the order. Set exactly one of the two.
+    - `target_dns_servers` - (Optional) An ordered list of target DNS servers. The servers are sent to Azure in the order given. Set exactly one of `target_dns_servers` and `destination_ip_addresses`.
+      - `ip_address` - (Required) The IP address of the DNS server.
+      - `port` - (Optional) The port of the DNS server. Defaults to `53`, the only port that Azure currently accepts.
     - `enabled` - (Optional) Whether the forwarding rule is enabled. Defaults to true.
     - `metadata` - (Optional) A map of metadata to associate with the forwarding rule.
 
@@ -238,6 +245,29 @@ DESCRIPTION
       ]
     ]))
     error_message = "Every value in `outbound_endpoints[*].forwarding_ruleset[*].rules[*].destination_ip_addresses` must be a port number, for example `\"53\"`. The map key is the destination IP address and the value is the port."
+  }
+  validation {
+    condition = alltrue(flatten([
+      for endpoint in var.outbound_endpoints : [
+        for ruleset in coalesce(endpoint.forwarding_ruleset, {}) : [
+          for rule in coalesce(ruleset.rules, {}) :
+          (length(rule.destination_ip_addresses) > 0) != (length(rule.target_dns_servers) > 0)
+        ]
+      ]
+    ]))
+    error_message = "Every `outbound_endpoints[*].forwarding_ruleset[*].rules[*]` must set exactly one of `target_dns_servers` and `destination_ip_addresses`, with at least one DNS server."
+  }
+  validation {
+    condition = alltrue(flatten([
+      for endpoint in var.outbound_endpoints : [
+        for ruleset in coalesce(endpoint.forwarding_ruleset, {}) : [
+          for rule in coalesce(ruleset.rules, {}) : [
+            for server in rule.target_dns_servers : server.port >= 1 && server.port <= 65535 && floor(server.port) == server.port
+          ]
+        ]
+      ]
+    ]))
+    error_message = "Every `outbound_endpoints[*].forwarding_ruleset[*].rules[*].target_dns_servers[*].port` must be a whole number from 1 to 65535."
   }
 }
 

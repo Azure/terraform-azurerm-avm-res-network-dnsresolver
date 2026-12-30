@@ -94,7 +94,15 @@ module "private_resolver" {
                 "10.2.2.2" = "53"
               }
             }
-
+            # The list keeps the DNS servers in the order given here.
+            "rule3" = {
+              domain_name = "msdcs.example.com."
+              target_dns_servers = [
+                { ip_address = "10.0.0.10" },
+                { ip_address = "10.0.0.9" },
+                { ip_address = "10.92.0.100" },
+              ]
+            }
           }
         }
       }
