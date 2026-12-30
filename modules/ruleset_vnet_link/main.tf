@@ -13,6 +13,7 @@ resource "azapi_resource" "this" {
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links) > 0 ? var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links : null
+  ignore_casing        = true
   ignore_null_property = true
   replace_triggers_refs = [
     "properties.virtualNetwork.id",
