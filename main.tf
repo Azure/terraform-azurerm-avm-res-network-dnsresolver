@@ -148,8 +148,8 @@ resource "azapi_resource" "forwarding_ruleset" {
   body = {
     properties = {
       dnsResolverOutboundEndpoints = [
-        {
-          id = azapi_resource.outbound_endpoint[each.value.outbound_endpoint_name].id
+        for key in each.value.outbound_endpoint_keys : {
+          id = azapi_resource.outbound_endpoint[key].id
         }
       ]
     }
@@ -225,11 +225,17 @@ resource "azapi_resource" "virtual_network_link_default" {
   parent_id = azapi_resource.forwarding_ruleset[each.key].id
   type      = var.resource_types.network_dns_forwarding_rulesets_virtual_network_links
   body = {
-    properties = {
-      virtualNetwork = {
-        id = var.virtual_network_resource_id
-      }
-    }
+    # The key is left out when unset, so existing links without metadata see no change.
+    properties = merge(
+      {
+        virtualNetwork = {
+          id = var.virtual_network_resource_id
+        }
+      },
+      each.value.metadata_for_outbound_endpoint_virtual_network == null ? {} : {
+        metadata = each.value.metadata_for_outbound_endpoint_virtual_network
+      },
+    )
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links) > 0 ? var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links : null
   ignore_null_property = true
