@@ -190,12 +190,7 @@ resource "azapi_resource" "forwarding_rule" {
       domainName          = each.value.domain_name
       forwardingRuleState = each.value.enabled ? "Enabled" : "Disabled"
       metadata            = each.value.metadata
-      targetDnsServers = [
-        for ip_address, port in each.value.destination_ip_addresses : {
-          ipAddress = ip_address
-          port      = tonumber(port)
-        }
-      ]
+      targetDnsServers    = each.value.target_dns_servers
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_forwarding_rulesets_forwarding_rules) > 0 ? var.ignore_body_changes.network_dns_forwarding_rulesets_forwarding_rules : null

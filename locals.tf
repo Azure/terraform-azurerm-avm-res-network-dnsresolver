@@ -69,7 +69,11 @@ locals {
         domain_name                      = rule.domain_name
         enabled                          = rule.enabled
         metadata                         = rule.metadata
-        destination_ip_addresses         = rule.destination_ip_addresses
+        # The variable validation allows only one of the two inputs, so this never mixes them.
+        target_dns_servers = concat(
+          [for server in rule.target_dns_servers : { ipAddress = server.ip_address, port = server.port }],
+          [for ip_address, port in rule.destination_ip_addresses : { ipAddress = ip_address, port = tonumber(port) }],
+        )
       }
     ]
   ])
