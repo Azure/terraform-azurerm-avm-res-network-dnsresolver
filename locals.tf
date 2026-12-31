@@ -32,7 +32,7 @@ locals {
 locals {
   lock_body = var.lock == null ? null : {
     properties = merge(module.interfaces.lock_azapi.body.properties, {
-      notes = var.lock.kind == "CanNotDelete" ? "Cannot delete the resource or its child resources." : "Cannot delete or modify the resource or its child resources."
+      notes = coalesce(var.lock.notes, var.lock.kind == "CanNotDelete" ? "Cannot delete the resource or its child resources." : "Cannot delete or modify the resource or its child resources.")
     })
   }
 }
