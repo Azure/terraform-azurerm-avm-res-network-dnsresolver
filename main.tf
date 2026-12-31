@@ -22,6 +22,7 @@ resource "azapi_resource" "this" {
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_resolvers) > 0 ? var.ignore_body_changes.network_dns_resolvers : null
+  ignore_casing        = true
   ignore_null_property = true
   replace_triggers_refs = [
     "properties.virtualNetwork.id",
@@ -66,6 +67,7 @@ resource "azapi_resource" "inbound_endpoint" {
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_resolvers_inbound_endpoints) > 0 ? var.ignore_body_changes.network_dns_resolvers_inbound_endpoints : null
+  ignore_casing        = true
   ignore_null_property = true
   replace_triggers_refs = [
     "properties.ipConfigurations[0].subnet.id",
@@ -106,6 +108,7 @@ resource "azapi_resource" "outbound_endpoint" {
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_resolvers_outbound_endpoints) > 0 ? var.ignore_body_changes.network_dns_resolvers_outbound_endpoints : null
+  ignore_casing        = true
   ignore_null_property = true
   replace_triggers_refs = [
     "properties.subnet.id",
@@ -155,6 +158,7 @@ resource "azapi_resource" "forwarding_ruleset" {
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_forwarding_rulesets) > 0 ? var.ignore_body_changes.network_dns_forwarding_rulesets : null
+  ignore_casing        = true
   ignore_null_property = true
   response_export_values = [
     "properties.dnsResolverOutboundEndpoints",
@@ -232,6 +236,7 @@ resource "azapi_resource" "virtual_network_link_default" {
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links) > 0 ? var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links : null
+  ignore_casing        = true
   ignore_null_property = true
   replace_triggers_refs = [
     "properties.virtualNetwork.id",
@@ -266,6 +271,7 @@ resource "azapi_resource" "virtual_network_link_additional" {
     }
   }
   ignore_body_changes  = length(var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links) > 0 ? var.ignore_body_changes.network_dns_forwarding_rulesets_virtual_network_links : null
+  ignore_casing        = true
   ignore_null_property = true
   replace_triggers_refs = [
     "properties.virtualNetwork.id",

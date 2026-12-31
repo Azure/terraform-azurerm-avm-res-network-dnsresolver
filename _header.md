@@ -14,6 +14,7 @@ This is a module for deploying private dns resolver. It can be used to deploy th
 - This module deploys a private dns resolver and optional inbound and outbound endpoints.
 - It also deploys optional forwarding rulesets and rules for outbound endpoints.
 - An existing virtual network with appropriately sized **empty** subnets is required.
+- Azure can return resource IDs with different casing than you configured, for example a lowercase resource group name. The module ignores casing-only differences in the virtual network, subnet and endpoint IDs that it sends in request bodies, so they do not cause a replacement. The first plan after the upgrade shows a one-time in-place update of the resolver, endpoints, forwarding rulesets and virtual network links. A change that only alters the casing of link metadata is also ignored. Two values are still compared exactly: `parent_id`, and the `vnet_id` of an additional virtual network link without a `name`, because the default link name is derived from it.
 - For information on the Azure Private DNS Resolver service, see [Private DNS Resolver](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview).
 - For information on how to configure subnets for the resolver, see [Inbound Endpoints](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview#inbound-endpoints) and [Outbound Endpoints](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview#outbound-endpoints).
 

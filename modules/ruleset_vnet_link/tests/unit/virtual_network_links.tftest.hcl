@@ -36,6 +36,10 @@ run "virtual_network_links" {
     condition     = azapi_resource.this["spoke"].body.properties.metadata["purpose"] == "spoke"
     error_message = "Virtual network link metadata must be preserved."
   }
+  assert {
+    condition     = azapi_resource.this["spoke"].ignore_casing
+    error_message = "Virtual network links must ignore casing-only differences in the virtual network ID."
+  }
 }
 
 run "invalid_ruleset_id" {
