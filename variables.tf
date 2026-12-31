@@ -193,11 +193,11 @@ A map of outbound endpoints to create for this DNS resolver.
 - `subnet_name` - (Required) The name of the subnet within the virtual network specified by `virtual_network_resource_id` where the outbound endpoint will be deployed.
 - `forwarding_ruleset` - (Optional) A map of forwarding rulesets to create for the outbound endpoint.
   - `name` - (Optional) The name of the forwarding ruleset.
-  - `link_with_outbound_endpoint_virtual_network` - (Optional) Whether to link the forwarding ruleset with the outbound endpoint's virtual network. Defaults to true.
+  - `link_with_outbound_endpoint_virtual_network` - (Optional) Whether to link the forwarding ruleset with the outbound endpoint's virtual network. Defaults to true. Azure links a virtual network to one ruleset only, so set this to false on every ruleset of the resolver except one.
   - `metadata_for_outbound_endpoint_virtual_network_link` - (Optional) A map of metadata to associate with the virtual network link.
   - `tags` - (Optional) A map of tags to assign to the forwarding ruleset.
   - `merge_with_module_tags` - (Optional) Whether to merge the module tags with the forwarding ruleset tags. Defaults to true.
-  - `additional_outbound_endpoint_link` - (Optional) An object to specify an additional outbound endpoint link.
+  - `additional_outbound_endpoint_link` - (Optional) Links the ruleset to a second outbound endpoint of this resolver. Azure allows at most two outbound endpoints per ruleset. Adding, changing or removing the link updates the ruleset in place. Azure does not delete an endpoint that a ruleset still uses, so remove the link and apply before you remove or replace that endpoint.
     - `outbound_endpoint_key` - (Optional) The key of another outbound endpoint created in this module. See examples.
   - `additional_virtual_network_links` - (Optional) A map of additional virtual network links to create.
     - `name` - (Optional) The name of the additional virtual network link.
@@ -238,6 +238,15 @@ DESCRIPTION
       ]
     ]))
     error_message = "Every value in `outbound_endpoints[*].forwarding_ruleset[*].rules[*].destination_ip_addresses` must be a port number, for example `\"53\"`. The map key is the destination IP address and the value is the port."
+  }
+  validation {
+    condition = alltrue(flatten([
+      for endpoint in var.outbound_endpoints : [
+        for ruleset in coalesce(endpoint.forwarding_ruleset, {}) :
+        try(ruleset.additional_outbound_endpoint_link.outbound_endpoint_key, null) == null ? true : contains(keys(var.outbound_endpoints), ruleset.additional_outbound_endpoint_link.outbound_endpoint_key)
+      ]
+    ]))
+    error_message = "Every `outbound_endpoints[*].forwarding_ruleset[*].additional_outbound_endpoint_link.outbound_endpoint_key` must be a key of `outbound_endpoints`."
   }
 }
 

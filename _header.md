@@ -14,6 +14,7 @@ This is a module for deploying private dns resolver. It can be used to deploy th
 - This module deploys a private dns resolver and optional inbound and outbound endpoints.
 - It also deploys optional forwarding rulesets and rules for outbound endpoints.
 - An existing virtual network with appropriately sized **empty** subnets is required.
+- Earlier releases accepted `additional_outbound_endpoint_link` and `metadata_for_outbound_endpoint_virtual_network_link` but did not send them to Azure. If you set them, the first apply after the upgrade adds the second outbound endpoint and the metadata in place. An `outbound_endpoint_key` that is not a key of `outbound_endpoints` now fails the plan.
 - For information on the Azure Private DNS Resolver service, see [Private DNS Resolver](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview).
 - For information on how to configure subnets for the resolver, see [Inbound Endpoints](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview#inbound-endpoints) and [Outbound Endpoints](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview#outbound-endpoints).
 

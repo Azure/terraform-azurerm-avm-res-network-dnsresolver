@@ -15,6 +15,7 @@ This is a module for deploying private dns resolver. It can be used to deploy th
 - This module deploys a private dns resolver and optional inbound and outbound endpoints.
 - It also deploys optional forwarding rulesets and rules for outbound endpoints.
 - An existing virtual network with appropriately sized **empty** subnets is required.
+- Earlier releases accepted `additional_outbound_endpoint_link` and `metadata_for_outbound_endpoint_virtual_network_link` but did not send them to Azure. If you set them, the first apply after the upgrade adds the second outbound endpoint and the metadata in place. An `outbound_endpoint_key` that is not a key of `outbound_endpoints` now fails the plan.
 - For information on the Azure Private DNS Resolver service, see [Private DNS Resolver](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview).
 - For information on how to configure subnets for the resolver, see [Inbound Endpoints](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview#inbound-endpoints) and [Outbound Endpoints](https://learn.microsoft.com/en-us/azure/dns/dns-private-resolver-overview#outbound-endpoints).
 
@@ -225,11 +226,11 @@ Description: A map of outbound endpoints to create for this DNS resolver.
 - `subnet_name` - (Required) The name of the subnet within the virtual network specified by `virtual_network_resource_id` where the outbound endpoint will be deployed.
 - `forwarding_ruleset` - (Optional) A map of forwarding rulesets to create for the outbound endpoint.
   - `name` - (Optional) The name of the forwarding ruleset.
-  - `link_with_outbound_endpoint_virtual_network` - (Optional) Whether to link the forwarding ruleset with the outbound endpoint's virtual network. Defaults to true.
+  - `link_with_outbound_endpoint_virtual_network` - (Optional) Whether to link the forwarding ruleset with the outbound endpoint's virtual network. Defaults to true. Azure links a virtual network to one ruleset only, so set this to false on every ruleset of the resolver except one.
   - `metadata_for_outbound_endpoint_virtual_network_link` - (Optional) A map of metadata to associate with the virtual network link.
   - `tags` - (Optional) A map of tags to assign to the forwarding ruleset.
   - `merge_with_module_tags` - (Optional) Whether to merge the module tags with the forwarding ruleset tags. Defaults to true.
-  - `additional_outbound_endpoint_link` - (Optional) An object to specify an additional outbound endpoint link.
+  - `additional_outbound_endpoint_link` - (Optional) Links the ruleset to a second outbound endpoint of this resolver. Azure allows at most two outbound endpoints per ruleset. Adding, changing or removing the link updates the ruleset in place. Azure does not delete an endpoint that a ruleset still uses, so remove the link and apply before you remove or replace that endpoint.
     - `outbound_endpoint_key` - (Optional) The key of another outbound endpoint created in this module. See examples.
   - `additional_virtual_network_links` - (Optional) A map of additional virtual network links to create.
     - `name` - (Optional) The name of the additional virtual network link.
