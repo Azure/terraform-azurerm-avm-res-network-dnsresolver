@@ -7,9 +7,14 @@ locals {
 
 data "azapi_client_config" "current" {}
 
+module "naming" {
+  source  = "Azure/avm-utl-naming/azure"
+  version = "0.3.0"
+}
+
 resource "azapi_resource" "rg" {
   location  = local.location
-  name      = "rg-test-resolver-simple"
+  name      = module.naming.resource_group.name_unique
   parent_id = "/subscriptions/${data.azapi_client_config.current.subscription_id}"
   type      = "Microsoft.Resources/resourceGroups@2025-04-01"
   body = {
